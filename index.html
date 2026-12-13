@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>Panto – แต่งพวงกุญแจของคุณ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EFEEEA;--stage:#D9D8D2;--panel:#fff;--ink:#1E2A33;--mute:#5E6B74;--line:#D5DADD;--blue:#52C4F5;--blueink:#0E2A38;--yellow:#F3AE3D}
+@media (prefers-color-scheme:dark){:root{--bg:#12171B;--stage:#2A3136;--panel:#1B2227;--ink:#EAF2F6;--mute:#9AA8B1;--line:#35404A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Kanit,"Noto Sans Thai",system-ui,sans-serif;line-height:1.5}
+header{background:var(--blue);color:var(--blueink);display:flex;align-items:center;gap:16px;padding:10px 24px}
+header img{height:96px;width:auto}
+header p{margin:0;font-size:16px;font-weight:600}
+.app{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;padding:16px 20px 28px;max-width:1080px;margin:0 auto}
+.stage{background:var(--stage);border-radius:28px;display:flex;justify-content:center;align-items:center;padding:16px;min-height:520px}
+.kc{position:relative;width:100%;max-width:340px;aspect-ratio:300/480;container-type:inline-size}
+.sw,.bp{position:absolute;inset:0}
+.sw{transform-origin:50% 8%;animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@media (prefers-reduced-motion:reduce){.sw{animation:none}}
+.p{position:absolute;height:auto;pointer-events:none}
+.tx{position:absolute;transform:translate(-50%,-50%);font:600 4cqw Kanit,sans-serif;color:#fff;white-space:nowrap}
+.shadow{position:absolute;left:25%;width:50%;bottom:1%;height:2%;border-radius:50%;background:rgba(0,0,0,.14)}
+.panel{background:var(--panel);border-radius:28px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{min-height:44px;border:2px solid var(--line);background:none;color:var(--ink);border-radius:14px;font:600 14px Kanit,sans-serif;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:var(--blueink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.opt{width:72px;min-height:72px;padding:4px;border:2px solid var(--line);border-radius:16px;background:var(--stage);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);font:400 11px/1.2 Kanit,sans-serif}
+.opt img{width:100%;height:52px;object-fit:contain}
+.opt.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+h2{font:600 14px Kanit,sans-serif;margin:0 0 6px;color:var(--mute)}
+input[type=text]{width:100%;min-height:44px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--ink);padding:0 12px;font:400 16px Kanit,sans-serif}
+.note{font-size:13px;color:var(--mute);margin:0}
+.act{display:flex;gap:8px;flex-wrap:wrap;border-top:2px dashed var(--line);padding-top:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:14px;border:0;font:600 15px Kanit,sans-serif;cursor:pointer}
+.b1{background:var(--yellow);color:#2B1B00}.b2{background:var(--blue);color:var(--blueink)}
+pre{white-space:pre-wrap;margin:0;font:400 14px/1.6 Kanit,sans-serif;background:var(--bg);border-radius:14px;padding:12px;user-select:all}
+@media (max-width:820px){.app{grid-template-columns:1fr}.stage{min-height:0}header img{height:72px}}
+</style></head><body>
+<header><img src="assets/logo.png" alt="Panto"><p>แต่งพวงกุญแจของคุณ ดูตัวอย่างก่อนสั่งทำจริง</p></header>
+<main class="app">
+<section class="stage"><div class="kc" id="kc" role="img" aria-label="ภาพตัวอย่างพวงกุญแจที่ออกแบบ"></div></section>
+<section class="panel">
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="opts"></div>
+<div class="act"><button class="btn b1" id="rnd" type="button">สุ่มแบบ</button><button class="btn b2" id="cp" type="button">คัดลอกสรุปออเดอร์</button></div>
+<pre id="sum"></pre>
+<p class="note">ภาพนี้เป็นตัวจำลอง ของจริงปั้นและทาสีด้วยมือ รายละเอียดอาจต่างเล็กน้อย</p>
+</section></main>
+<script src="layout.js"></script><script src="items.js"></script>
+<script>
+const $=id=>document.getElementById(id),L=window.LAYOUT,I=window.ITEMS,W=L.canvas.w,H=L.canvas.h;
+const TABS=[['hardware','อะไหล่'],['face','หน้าตุ๊กตา'],['rope','เชือก'],['charm','ชาร์ม']];
+const S={tab:'hardware',hardware:0,face:0,rope:0,charm:[0,1],tag:'PANTO'};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const item=(c,i)=>I[c][i];
+const box=(c,f,base)=>Object.assign({},base,(L.override||{})[f.replace('assets/','')]||{});
+function img(c,it,base){
+ const b=box(c,it.file,base);
+ return `<img class="p" src="${encodeURI(it.file)}" alt="" style="left:${(b.x-b.w/2)/W*100}%;top:${b.y/H*100}%;width:${b.w/W*100}%${b.r?`;transform:rotate(${b.r}deg);transform-origin:50% 12%`:''}">`;
+}
+function draw(){
+ let h='<div class="shadow"></div><div class="bp" id="bp"><div class="sw">';
+ const r=item('rope',S.rope),f=item('face',S.face),w=item('hardware',S.hardware);
+ if(r)h+=img('rope',r,L.rope);
+ if(f)h+=img('face',f,L.face);
+ if(w)h+=img('hardware',w,L.hardware);
+ const re=new RegExp(L.textCharm,'i');
+ S.charm.forEach((i,n)=>{const c=item('charm',i);if(!c)return;const s=L.charm.slots[n];h+=img('charm',c,s);
+  if(re.test(c.file.split('/').pop())){const b=box('charm',c.file,s);h+=`<span class="tx" style="left:${b.x/W*100}%;top:${(b.y+b.w*.5)/H*100}%">${esc(S.tag)}</span>`}});
+ $('kc').innerHTML=h+'</div></div>';
+ summary();
+}
+function summary(){
+ const n=(c,i)=>(item(c,i)||{name:'-'}).name;
+ $('sum').textContent=`ออเดอร์พวงกุญแจ Panto\nอะไหล่: ${n('hardware',S.hardware)}\nหน้าตุ๊กตา: ${n('face',S.face)}\nเชือก: ${n('rope',S.rope)}\nชาร์ม: ${S.charm.map(i=>n('charm',i)).join(', ')||'ไม่มี'}${S.charm.some(i=>new RegExp(L.textCharm,'i').test((item('charm',i)||{file:''}).file.split('/').pop()))?`\nข้อความบนป้าย: ${S.tag}`:''}`;
+}
+function panel(){
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('');
+ const c=S.tab,list=I[c]||[];
+ let h=`<h2>${TABS.find(t=>t[0]===c)[1]}${c==='charm'?` (เลือกได้ ${L.maxCharms} ชิ้น)`:''}</h2>`;
+ if(!list.length)h+=`<p class="note">ยังไม่มีไฟล์ในโฟลเดอร์ assets/${c} วางรูปแล้วรัน build_items.py</p>`;
+ h+='<div class="row">'+list.map((it,i)=>{const on=c==='charm'?S.charm.includes(i):S[c]===i;return `<button type="button" class="opt ${on?'on':''}" data-i="${i}" aria-pressed="${on}"><img src="${encodeURI(it.file)}" alt=""><span>${esc(it.name)}</span></button>`}).join('')+'</div>';
+ if(c==='charm'&&list.some(it=>new RegExp(L.textCharm,'i').test(it.file.split('/').pop())))h+=`<div style="margin-top:12px"><h2>ข้อความบนป้ายชื่อ</h2><input type="text" id="tg" maxlength="8" value="${esc(S.tag)}" aria-label="ข้อความบนป้ายชื่อ"></div>`;
+ $('opts').innerHTML=h;
+ const tg=$('tg');if(tg)tg.oninput=()=>{S.tag=tg.value;draw()};
+}
+function bump(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$('bp').animate([{transform:'rotate(0)'},{transform:'rotate(4deg)'},{transform:'rotate(-3deg)'},{transform:'rotate(0)'}],{duration:520,easing:'ease-out'})}catch(e){}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){S.tab=b.dataset.tab;panel()}});
+$('opts').addEventListener('click',e=>{
+ const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,c=S.tab;
+ if(c==='charm'){const k=S.charm.indexOf(i);if(k>-1)S.charm.splice(k,1);else{S.charm.push(i);if(S.charm.length>L.maxCharms)S.charm.shift()}}else S[c]=i;
+ panel();draw();bump();
+});
+const rn=c=>Math.floor(Math.random()*Math.max(1,(I[c]||[]).length));
+$('rnd').onclick=()=>{S.hardware=rn('hardware');S.face=rn('face');S.rope=rn('rope');
+ const all=(I.charm||[]).map((_,i)=>i).sort(()=>Math.random()-.5);S.charm=all.slice(0,Math.min(all.length,1+Math.floor(Math.random()*L.maxCharms)));
+ panel();draw();bump()};
+$('cp').onclick=async()=>{const b=$('cp');
+ try{await navigator.clipboard.writeText($('sum').textContent);b.textContent='คัดลอกแล้ว'}catch(e){b.textContent='คัดลอกไม่ได้ เลือกข้อความด้านล่างแล้วคัดลอกเอง'}
+ setTimeout(()=>b.textContent='คัดลอกสรุปออเดอร์',2200)};
+panel();draw();
+</script></body></html>
